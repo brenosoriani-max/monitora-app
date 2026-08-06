@@ -1,9 +1,12 @@
+mod macros;
 mod comandos;
 mod db;
 mod estado;
 mod models;
 mod persistencia;
 mod simulador;
+
+
 
 use estado::Estado;
 use std::sync::Arc;
