@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type { Alerta, Heartbeat, Servico, StatusConexao } from "@/types/monitora";
 
@@ -13,32 +13,40 @@ export interface ConexaoSalva {
  * A UI nunca fala diretamente com a "conexão" — ela chama comandos e
  * escuta eventos, exatamente como descrito na seção 6.4 da especificação
  * (WebSocket mantido no main process, repassado por IPC).
+ * 
+ * 
  */
+
+
+function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  console.debug(`[invoke] ${cmd}`, args);
+  return tauriInvoke<T>(cmd, args);
+}
 export const bridge = {
   autenticar: (email: string, senha: string) =>
-    invoke<boolean>("autenticar", { email, senha }),
+    tauriInvoke<boolean>("autenticar", { email, senha }),
 
-  listarServicos: () => invoke<Servico[]>("listar_servicos"),
+  listarServicos: () => tauriInvoke<Servico[]>("listar_servicos"),
 
-  listarAlertas: () => invoke<Alerta[]>("listar_alertas"),
+  listarAlertas: () => tauriInvoke<Alerta[]>("listar_alertas"),
 
-  resolverAlerta: (id: string) => invoke<boolean>("resolver_alerta", { id }),
+  resolverAlerta: (id: string) => tauriInvoke<boolean>("resolver_alerta", { id }),
 
-  statusConexao: () => invoke<StatusConexao>("status_conexao"),
+  statusConexao: () => tauriInvoke<StatusConexao>("status_conexao"),
 
-  listarConexoes: () => invoke<ConexaoSalva[]>("listar_conexoes"),
+  listarConexoes: () => tauriInvoke<ConexaoSalva[]>("listar_conexoes"),
 
   salvarConexao: (nome: string, url: string) =>
-    invoke<ConexaoSalva[]>("salvar_conexao", { nome, url }),
+    tauriInvoke<ConexaoSalva[]>("salvar_conexao", { nome, url }),
 
   atualizarConexao: (id: string, nome: string, url: string) =>
-    invoke<ConexaoSalva[]>("atualizar_conexao", { id, nome, url }),
+    tauriInvoke<ConexaoSalva[]>("atualizar_conexao", { id, nome, url }),
 
-  deletarConexao: (id: string) => invoke<ConexaoSalva[]>("deletar_conexao", { id }),
+  deletarConexao: (id: string) => tauriInvoke<ConexaoSalva[]>("deletar_conexao", { id }),
 
-  conectarWebSocket: (url: string) => invoke<boolean>("conectar_websocket", { url }),
+  conectarWebSocket: (url: string) => tauriInvoke<boolean>("conectar_websocket", { url }),
 
-  desconectarWebSocket: () => invoke<boolean>("desconectar_websocket"),
+  desconectarWebSocket: () => tauriInvoke<boolean>("desconectar_websocket"),
 
   onConexaoStatus(cb: (status: StatusConexao) => void): Promise<UnlistenFn> {
     return listen<StatusConexao>("conexao:status", (e) => cb(e.payload));
@@ -57,4 +65,7 @@ export const bridge = {
   onAlertaNovo(cb: (alerta: Alerta) => void): Promise<UnlistenFn> {
     return listen<Alerta>("alerta:novo", (e) => cb(e.payload));
   },
+
+
+  
 };

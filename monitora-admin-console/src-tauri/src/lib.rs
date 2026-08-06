@@ -14,7 +14,7 @@ pub fn run() {
     let estado = Arc::new(Estado::default());
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_notification::init() tauri_plugin_log::Builder::new().level(log::LevelFilter::Debug).build())
         .manage(estado.clone())
         .setup(move |_app| Ok(()))
         .invoke_handler(tauri::generate_handler![
